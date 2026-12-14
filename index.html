@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>TradeFoundry Message</title>
 <meta name="claude:search" content="Prototipe aplikasi chat bertema gelap. Pengguna bisa mengirim teks, foto, video, jepretan kamera, stiker, dan emoji dalam daftar percakapan contoh. Mirip aplikasi pesan seperti Telegram.">
 <style>
@@ -200,6 +200,97 @@ body.open #rav{animation:zoom .3s var(--ease)}
 #rav,#rname{cursor:pointer}
 .noanim *,.noanim *::before{animation:none!important;transition:none!important}
 </style>
+<style>
+#msgs>:first-child{margin-top:auto}
+.ptop{display:flex;align-items:center;gap:10px;max-width:460px;margin:auto}
+.ptop h2{font-size:18px}
+#pclose{font-size:22px;width:42px;height:42px;border-radius:50%;background:var(--panel)}
+#page [hidden]{display:none}
+.pwrap{position:relative}
+#pcam{position:absolute;right:-4px;bottom:0;width:34px;height:34px;min-width:34px;border-radius:50%;padding:0}
+#pfull{font-size:20px}
+.bar{display:flex;align-items:center;gap:16px;text-align:left;padding:6px 0;width:100%}
+.bar i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.bar span{flex:1;display:flex;flex-direction:column}
+.bar small,#pcount,#puser{color:var(--mute)}
+.bar em{font-style:normal;color:var(--mute);font-size:20px}
+#page section .bar{background:none;color:var(--text);padding:6px 0;border-radius:12px}
+</style>
+<style id="motion2">
+/* tombol Back */
+#back,#pclose{width:40px;height:40px;min-width:40px;border-radius:14px;place-items:center;color:var(--blue);background:linear-gradient(160deg,#ffffff14,#ffffff05),var(--panel);border:1px solid #ffffff1c;box-shadow:0 3px 10px #0005,inset 0 1px 0 #ffffff14;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s}
+#pclose{display:grid}
+@media(max-width:759px){#back{display:grid}}
+#back svg,#pclose svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+#back:active,#pclose:active{transform:scale(.88)}
+#back:active svg,#pclose:active svg{transform:translateX(-4px)}
+/* halaman & submenu */
+#page{animation:pin .28s var(--ease)}
+#page.leave{animation:pin .2s ease reverse forwards}
+#page .fwd{animation:pin .26s var(--ease)}
+#page .rev{animation:pback .26s var(--ease)}
+#page .fwd #pclose{animation:none}
+#ptitle.anim{animation:down .25s var(--ease)}
+#page .bar,#page [data-p].fwd>*{animation:up2 .3s var(--ease) backwards}
+#page .bar:nth-child(2),#page [data-p].fwd>:nth-child(2){animation-delay:30ms}
+#page .bar:nth-child(3),#page [data-p].fwd>:nth-child(3){animation-delay:60ms}
+#page .bar:nth-child(4),#page [data-p].fwd>:nth-child(4){animation-delay:90ms}
+#page .bar:nth-child(5),#page [data-p].fwd>:nth-child(5){animation-delay:120ms}
+#page .bar:nth-child(n+6),#page [data-p].fwd>:nth-child(n+6){animation-delay:150ms}
+.bar:active{transform:scale(.97);background:#ffffff0d!important}
+.bar:active i{transform:scale(.9)}
+.bar i{transition:transform .2s}
+@keyframes pin{from{opacity:0;transform:translateX(36px) scale(.98)}}
+@keyframes pback{from{opacity:0;transform:translateX(-36px) scale(.98)}}
+/* popup, viewer, toggle */
+#act.leave,#viewer.leave,#zoom.leave{animation:fade .2s ease reverse forwards;pointer-events:none}
+#act.leave>div{animation:up2 .2s ease reverse forwards}
+#viewer{animation:zoom .26s var(--ease)}
+input[type=checkbox]{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+input[type=checkbox]:checked{transform:scale(1.2)}
+select:focus{animation:zoom .2s var(--ease)}
+.chips button.tap{animation:pop .3s var(--ease)}
+/* navigasi bawah */
+#list nav{position:relative}
+#ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:22px;background:#6ea8fe1f;pointer-events:none;transition:transform .3s var(--ease),width .3s var(--ease)}
+#list nav button{position:relative;transition:transform .2s,color .3s}
+#list nav button:active svg{transform:scale(1.18)}
+#list nav svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+/* ripple, story, zoom */
+.rip{position:fixed;z-index:20;overflow:hidden;pointer-events:none}
+.rip i{position:absolute;border-radius:50%;background:#ffffff2e;animation:rip .45s ease-out forwards}
+@keyframes rip{from{transform:scale(0)}to{transform:scale(1);opacity:0}}
+#vprog{display:flex;gap:4px;padding:8px 12px 0}
+#vprog span{flex:1;height:3px;border-radius:3px;background:#fff4;overflow:hidden}
+#vprog b{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+#zoom{display:none;position:fixed;inset:0;z-index:7;background:#000e;align-items:center;justify-content:center;animation:fade .22s}
+#zoom img{max-width:100%;max-height:100%;animation:zoomin .3s var(--ease)}
+@keyframes zoomin{from{transform:scale(.7);opacity:0}}
+.noanim .rip{display:none}
+</style>
+<style>
+@media(max-width:759px){
+#room header{gap:6px;padding:8px 10px}
+#room header #back{order:0}#room header #vcall{order:1}#room header .who{order:2}#room header #vvideo{order:3}#room header #rav{order:4}
+#room header #back,#room header #vcall,#room header #vvideo,#room header #rav{width:40px;height:40px;min-width:40px;flex:none}
+#room header .who b,#room header .who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+}
+.story{position:relative}
+.story .plus{position:absolute;top:36px;right:2px;width:22px;height:22px;border-radius:50%;background:#2aa3ef;color:#fff;border:2px solid var(--bg);font-style:normal;line-height:17px;font-size:17px;text-align:center}
+</style>
+<style>
+#room header #back{order:-2}
+#room header #rav{order:-1}
+#room header .who{order:1;flex:1}
+#room header #vcall{order:2}
+#room header #vvideo{order:3}
+.story{position:relative}
+.story.add::after{content:'+';position:absolute;right:2px;top:36px;width:20px;height:20px;border-radius:50%;background:#2aa3ef;color:#fff;border:2px solid var(--bg);display:grid;place-items:center;font-size:15px;line-height:1}
+</style>
+<style>
+#nbadge{position:absolute;top:0;left:54%;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#2aa3ef;color:#fff;font:700 11px/19px system-ui;text-align:center}
+.row .who i{min-width:20px;height:20px;line-height:20px;padding:0 6px;font-weight:700}
+</style>
 </head>
 <body>
 <div id="login"><img src="icon-192.png" alt="Logo TradeFoundry" style="width:96px;align-self:center"><h1>TradeFoundry Message</h1>
@@ -217,7 +308,7 @@ body.open #rav{animation:zoom .3s var(--ease)}
   <div class="wide label">Pesan</div>
   <div id="chats"></div>
   <button id="addStory" aria-label="Buat status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-  <nav><button class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H10l-5 4v-4H4z"/></svg>Obrolan</button><button id="kontak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>Kontak</button><button data-set><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M9 12h9"/></svg>Pengaturan</button></nav>
+  <nav><button class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H10l-5 4v-4H4z"/></svg>Obrolan</button><button id="kontak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>Kontak</button><button data-set><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</button></nav>
 </section>
 <section id="room">
   <header><button id="back" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><div class="who"><b id="rname"></b><span></span></div><button id="vcall" aria-label="Telepon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"/></svg></button><button id="vvideo" aria-label="Video call"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg></button><div class="av" id="rav"></div></header>
@@ -241,16 +332,20 @@ body.open #rav{animation:zoom .3s var(--ease)}
 </section>
 <aside id="info"><div class="av" id="iav"></div><b id="iname"></b><h3>Media</h3><div id="media"></div></aside>
 <input type="file" id="fStory" accept="image/*,video/*">
-  <div id="viewer"><header><b id="vname" style="flex:1"></b><button id="vnext">Lanjut</button><button id="vclose" aria-label="Tutup">✕</button></header><div id="vbody"></div></div>
+  <div id="viewer"><header><b id="vname" style="flex:1"></b><button id="vnext">Lanjut</button><button id="vclose" aria-label="Tutup">✕</button></header><div id="vprog"></div><div id="vbody"></div></div>
   <div id="call"><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><h1 id="cname"></h1><div id="cstat"></div><div class="cbtn"><button id="cjawab">Jawab</button><button id="cend">Akhiri</button></div></div>
-  <div id="act"></div>
-<div id="page"><button id="pclose" aria-label="Kembali">← Kembali</button>
-<div class="hero"><div class="av big" id="pav"></div><button id="pcam">📷 Ganti foto</button><small id="puser"></small></div>
-<section><h3>👤 Akun</h3><input id="pname" placeholder="Nama" maxlength="50"><textarea id="pbio" placeholder="Bio" maxlength="140" rows="2"></textarea><button id="psave">Simpan profil</button></section>
-<section><h3>💬 Pengaturan Obrolan</h3><label>Latar chat<select id="pbg"><option value="">Bawaan</option><option value="#000">Hitam</option><option value="#0e2a2a">Hijau tua</option><option value="#1d1b33">Ungu tua</option></select></label><label>Animasi<input type="checkbox" id="panim"></label></section>
-<section><h3>🔔 Notifikasi</h3><label>Suara<input type="checkbox" id="psound"></label><button id="pnotif">Izinkan notifikasi</button></section>
-<section><h3>🔑 Privasi & Keamanan</h3><input id="pnew" type="password" placeholder="Password baru"><button id="ppass">Ganti password</button></section>
-<button id="pout">Keluar akun</button><input type="file" id="fAva" accept="image/*"></div>
+  <div id="zoom"></div>
+<div id="act"></div>
+<div id="page"><div class="ptop"><button id="pclose" aria-label="Kembali">←</button><h2 id="ptitle">Pengaturan</h2></div>
+<div id="pmain"><div class="hero"><div class="pwrap"><div class="av big" id="pav"></div><button id="pcam" aria-label="Ganti foto">📷</button></div><b id="pfull"></b><small id="puser"></small></div><section><button class="bar" data-go="akun"><i style="background:linear-gradient(160deg,#2aa3ef,#1877d6)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1-8 13-8 14 0"/></svg></i><span><b>Akun</b><small>Nama, username, bio</small></span><em>›</em></button><button class="bar" data-go="obrolan"><i style="background:linear-gradient(160deg,#ffb13d,#e8840c)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg></i><span><b>Pengaturan Obrolan</b><small>Latar dan animasi</small></span><em>›</em></button><button class="bar" data-go="privasi"><i style="background:linear-gradient(160deg,#55d36b,#27a844)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l3 3"/></svg></i><span><b>Privasi & Keamanan</b><small>Ganti password</small></span><em>›</em></button><button class="bar" data-go="notif"><i style="background:linear-gradient(160deg,#ff6370,#de3150)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0112 0v6l2 1H4zM10 21h4"/></svg></i><span><b>Notifikasi</b><small>Suara dan izin</small></span><em>›</em></button><button class="bar" data-go="data"><i style="background:linear-gradient(160deg,#7b8cff,#4d5fe0)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM15 3v6h6a8 8 0 00-6-6z"/></svg></i><span><b>Data & Penyimpanan</b><small>Pesan dan media</small></span><em>›</em></button><button class="bar" data-go="device"><i style="background:linear-gradient(160deg,#3fd0d8,#1598ae)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></i><span><b>Perangkat</b><small>Sesi yang sedang login</small></span><em>›</em></button><button class="bar" data-go="about"><i style="background:linear-gradient(160deg,#b98cff,#8a52d9)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg></i><span><b>Tentang</b><small>TradeFoundry Message</small></span><em>›</em></button></section><button id="pout">Keluar akun</button></div>
+<section data-p="akun" hidden><h3>Nama Anda</h3><input id="pname" placeholder="Nama" maxlength="50"><h3>Bio</h3><textarea id="pbio" placeholder="Perkenalkan diri Anda" maxlength="140" rows="3"></textarea><small id="pcount"></small><button class="go" id="psave">Simpan</button></section>
+<section data-p="obrolan" hidden><label>Latar chat<select id="pbg"><option value="">Bawaan</option><option value="#000">Hitam</option><option value="#0e2a2a">Hijau tua</option><option value="#1d1b33">Ungu tua</option></select></label><label>Animasi<input type="checkbox" id="panim"></label></section>
+<section data-p="privasi" hidden><h3>Ganti password</h3><input id="pnew" type="password" placeholder="Password baru"><button class="go" id="ppass">Ganti password</button></section>
+<section data-p="notif" hidden><label>Suara pesan masuk<input type="checkbox" id="psound"></label><button class="go" id="pnotif">Izinkan notifikasi</button></section>
+<section data-p="data" hidden><p id="pstat"></p><button class="go" id="prestore">Tampilkan lagi pesan yang disembunyikan</button></section>
+<section data-p="device" hidden><p id="pdev"></p><button class="go" id="pothers">Keluarkan perangkat lain</button></section>
+<section data-p="about" hidden><p>TradeFoundry Message<br>Chat, status, telepon, dan video call.</p></section>
+<input type="file" id="fAva" accept="image/*"></div>
 <div id="toast" role="status">Belum aktif di prototipe</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
@@ -523,10 +618,10 @@ async function loadStories(){
   stories=data;$('stories').textContent='';
   const ring=(label,c,list,onclick)=>{
     const b=el('button','story'+(list.length?' has':'')),a=el('div','av');avatar(a,c);
-    b.append(a,el('span','',label));b.onclick=onclick;$('stories').append(b);
+    b.append(a,el('span','',label));b.onclick=onclick;if(c.id===me.id&&!list.length)b.classList.add('add');$('stories').append(b);
   };
   const mine=stories.filter(s=>s.user_id===me.id);
-  ring('Cerita Saya',{n:mine.length?'▶':'+',c:'#2aa3ef'},mine,()=>mine.length?view(mine):$('fStory').click());
+  ring('Cerita Saya',{id:me.id,n:prof[me.id]?.name||$('myname').textContent||'S',c:'#2aa3ef'},mine,()=>mine.length?view(mine):$('fStory').click());
   chats.forEach(c=>{const l=stories.filter(s=>s.user_id===c.id);if(l.length)ring(c.n.split(' ')[0],c,l,()=>view(l))});
 }
 function view(list){queue=list;at=0;show()}
@@ -570,12 +665,14 @@ const replay=(e,cls)=>{e.classList.remove(cls);void e.offsetWidth;e.classList.ad
 const seen=new Set();let lastChat=null;
 const _draw=draw;
 draw=function(){
+  const m0=$('msgs'),y=m0.scrollTop,n=seen.size;
   _draw();
   const same=lastChat===cur;lastChat=cur;
   document.querySelectorAll('#msgs .m[data-id]').forEach(d=>{
     if(same&&!seen.has(d.dataset.id))d.classList.add(d.classList.contains('me')?'in-me':'in-them');
     seen.add(d.dataset.id);
   });
+  if(same&&seen.size>n&&!calm.matches){const end=m0.scrollTop;m0.scrollTop=y;m0.scrollTo({top:end,behavior:'smooth'})}
 };
 const _tick=tick;
 tick=function(e,m){
@@ -748,6 +845,172 @@ $('ppass').onclick=async()=>{
 };
 $('pout').onclick=async()=>{if(confirm('Keluar dari akun?')){await db.auth.signOut();location.reload()}};
 applyPref();
+
+// ===== halaman pengaturan bertingkat =====
+const titles={akun:'Akun',obrolan:'Pengaturan Obrolan',privasi:'Privasi & Keamanan',notif:'Notifikasi',data:'Data & Penyimpanan',device:'Perangkat',about:'Tentang'};
+let sec=null;
+const count=()=>$('pcount').textContent=(140-$('pbio').value.length)+' karakter tersisa';
+function showSec(k){
+  sec=k;$('pmain').hidden=!!k;$('ptitle').textContent=k?titles[k]:'Pengaturan';
+  document.querySelectorAll('#page [data-p]').forEach(e=>e.hidden=e.dataset.p!==k);
+  if(k==='akun')count();
+  if(k==='data'){const all=chats.flatMap(c=>c.m);$('pstat').textContent=`${all.length} pesan dimuat, ${all.filter(m=>['img','vid','file'].includes(m.type)).length} media. ${hidden.size} pesan disembunyikan.`}
+  if(k==='device')$('pdev').textContent='Perangkat ini: '+(/Android/.test(navigator.userAgent)?'Android':/iPhone|iPad/.test(navigator.userAgent)?'iPhone/iPad':'Komputer');
+}
+const _settings=openSettings;
+openSettings=function(){_settings();$('pfull').textContent=prof[me.id]?.name||''};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showSec(b.dataset.go));
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{showSec(null);openSettings()});
+$('pclose').onclick=()=>sec?showSec(null):$('page').style.display='none';
+$('pbio').oninput=count;
+$('prestore').onclick=()=>{hidden.clear();store('tfm-hidden',[]);location.reload()};
+$('pothers').onclick=async()=>{const {error}=await db.auth.signOut({scope:'others'});toast(error?error.message:'Perangkat lain dikeluarkan')};
+// ===== keyboard: ruang chat mengikuti layar yang terlihat =====
+const vv=window.visualViewport;
+function fit(){
+  const r=$('room');
+  if(!vv||innerWidth>=760){r.style.top=r.style.height=r.style.bottom='';return}
+  r.style.top=vv.offsetTop+'px';r.style.height=vv.height+'px';r.style.bottom='auto';
+  if(document.activeElement===$('text'))$('msgs').scrollTop=1e9;
+}
+vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);fit();
+
+// ===== transisi keluar, ripple, story, zoom, tombol Back Android =====
+const arrow='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H8M13 6l-6 6 6 6"/></svg>';
+$('back').innerHTML=$('pclose').innerHTML=arrow;
+const keep=e=>{clearTimeout(e.t);e.classList.remove('leave')};
+function leave(e,done){
+  if(e.style.display==='none'||!e.style.display||e.classList.contains('leave'))return;
+  e.classList.add('leave');
+  e.t=setTimeout(()=>{e.style.display='none';e.classList.remove('leave');done?.()},200);
+}
+const _open=openSettings;
+openSettings=function(){keep($('page'));_open()};
+const _menu=menu;
+menu=function(items){keep($('act'));_menu(items);$('act').onclick=()=>leave($('act'))};
+const _sec=showSec;
+showSec=function(k){
+  const visible=$('page').style.display==='block'&&!$('page').classList.contains('leave'),back=!k;
+  _sec(k);if(!visible)return;
+  const e=k?document.querySelector(`#page [data-p="${k}"]`):$('pmain');
+  e.classList.remove('fwd','rev');replay(e,back?'rev':'fwd');replay($('ptitle'),'anim');$('page').scrollTop=0;
+};
+$('pclose').onclick=()=>sec?showSec(null):leave($('page'));
+// story: bar progres dan lanjut otomatis
+let storyAnim;
+const closeStory=()=>{storyAnim?.cancel();leave($('viewer'),()=>$('vbody').textContent='')};
+$('vclose').onclick=closeStory;
+const _show=show;
+show=async function(){
+  storyAnim?.cancel();
+  if(!queue[at])return closeStory();
+  keep($('viewer'));
+  $('vprog').textContent='';
+  queue.forEach((q,i)=>{const sp=el('span'),b=el('b');if(i<at)b.style.transform='none';sp.append(b);$('vprog').append(sp)});
+  await _show();
+};
+new MutationObserver(()=>{
+  const m=$('vbody').firstElementChild,bar=$('vprog').children[at]?.firstChild;
+  if(!m||!bar)return;
+  const run=ms=>{storyAnim?.cancel();storyAnim=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:ms,fill:'forwards'});storyAnim.onfinish=()=>{at++;show()}};
+  if(m.tagName==='IMG'){if(m.complete)run(5000);else m.onload=()=>run(5000)}
+  else m.onloadedmetadata=()=>{if(isFinite(m.duration))run(m.duration*1000)};
+}).observe($('vbody'),{childList:true});
+// foto di chat bisa diperbesar
+$('msgs').addEventListener('click',e=>{
+  if(e.target.tagName!=='IMG'||!e.target.closest('.m'))return;
+  const z=$('zoom'),i=el('img');i.src=e.target.src;i.alt='Foto';keep(z);z.textContent='';z.append(i);z.style.display='flex';
+});
+$('zoom').onclick=()=>leave($('zoom'));
+// ripple tanpa mengubah layout
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button');if(!b||calm.matches||!pref.anim)return;
+  const r=b.getBoundingClientRect(),w=el('div','rip'),c=el('i'),d=Math.max(r.width,r.height)*2;
+  w.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`;
+  c.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  w.append(c);document.body.append(w);setTimeout(()=>w.remove(),460);
+},{passive:true});
+$('chips').addEventListener('click',()=>$('chips').querySelector('.on')?.classList.add('tap'));
+// indikator navigasi bawah
+const nav=document.querySelector('#list nav'),ind=el('span');ind.id='ind';nav.prepend(ind);
+const tabs=[...nav.querySelectorAll('button')];
+const mark=b=>{if(!b.offsetWidth)return;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`};
+tabs.forEach(b=>b.addEventListener('click',()=>mark(b)));
+new ResizeObserver(()=>mark(tabs[0])).observe(nav);
+// tombol Back Android: satu entri riwayat selama ada lapisan terbuka
+const shown=id=>{const e=$(id);return !!e.style.display&&e.style.display!=='none'&&!e.classList.contains('leave')};
+function top1(){
+  if(shown('zoom'))return()=>leave($('zoom'));
+  if(shown('act'))return()=>leave($('act'));
+  if(shown('viewer'))return closeStory;
+  if(shown('page'))return()=>$('pclose').click();
+  if(sheetOpen)return()=>sheet(false);
+  if(innerWidth<760&&document.body.classList.contains('open'))return()=>$('back').click();
+  return null;
+}
+let guard=false,skip=false;
+function sync(){
+  if(skip)return;
+  const open=top1();
+  if(!open)mark(tabs[0]);
+  if(open&&!guard){history.pushState({tf:1},'');guard=true}
+  else if(!open&&guard){skip=true;history.back()}
+}
+addEventListener('popstate',()=>{
+  if(skip){skip=false;guard=false;return sync()}
+  guard=false;top1()?.();sync();
+});
+const watch=new MutationObserver(sync);
+[document.body,...['zoom','act','viewer','page','sheet'].map($)].forEach(e=>watch.observe(e,{attributes:true,attributeFilter:['class','style']}));
+
+// ===== Cerita Saya memakai foto profil =====
+const _stories=loadStories;
+loadStories=async function(){
+  await _stories();
+  const b=$('stories').firstElementChild,a=b?.querySelector('.av');if(!a)return;
+  avatar(a,{id:me.id,n:prof[me.id]?.name||'S',c:'#2aa3ef'});
+  if(!b.querySelector('.plus')){
+    const p=el('i','plus','+');p.onclick=e=>{e.stopPropagation();$('fStory').click()};b.append(p);
+  }
+};
+
+// ===== push notification dan jumlah belum dibaca =====
+const VAPID='BOA-wawYu9RYho0pkN704bxMg7arErJItg6nkfi1_2Rg43SK6NtBKlSczsesK3ED2Wxexu-MGuE0UzMx-CbJbWY';
+async function subscribePush(){
+  if(!me||window.Notification?.permission!=='granted'||!('PushManager' in window))return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const key=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const {error}=await db.rpc('simpan_push',{sub:sub.toJSON()});
+    if(error)toast('Push: '+error.message);
+  }catch(e){toast('Push gagal: '+e.message)}
+}
+const _start=initExtra;
+initExtra=function(){_start();subscribePush()};
+const _ask=$('pnotif').onclick;
+$('pnotif').onclick=async()=>{await _ask();subscribePush()};
+const _out=$('pout').onclick;
+$('pout').onclick=async()=>{
+  try{const sub=await (await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription();
+    if(sub){await db.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}
+  _out();
+};
+const navBadge=el('i');navBadge.id='nbadge';
+function badge(){
+  const n=chats.reduce((t,c)=>t+c.m.filter(m=>m.receiver===me?.id&&!m.read_at).length,0);
+  const tab=document.querySelector('#list nav button');if(navBadge.parentNode!==tab)tab.append(navBadge);
+  navBadge.textContent=n>99?'99+':n;navBadge.style.display=n?'block':'none';
+  document.title=(n?`(${n}) `:'')+'TradeFoundry Message';
+  try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch(e){}
+}
+const _dl=drawList;
+drawList=function(){_dl();badge()};
+const _baca=baca;
+baca=async function(){
+  const id=cur;await _baca();
+  if(id&&!document.hidden){try{const reg=await navigator.serviceWorker?.getRegistration();(await reg?.getNotifications({tag:id}))?.forEach(n=>n.close())}catch(e){}}
+};
 </script>
 </body>
 </html>
