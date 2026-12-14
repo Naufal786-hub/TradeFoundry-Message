@@ -184,14 +184,30 @@ body.open #rav{animation:zoom .3s var(--ease)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style>
+<style>
+#page{display:none;position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 30px;animation:fade .25s}
+#page section,#act>div{display:flex;flex-direction:column;gap:8px;background:var(--panel);border-radius:18px;padding:14px;margin:10px auto;max-width:460px}
+#page input:not([type=checkbox]),#page textarea,#page select{padding:10px;border:0;border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+#page section button,#pout,#pcam{background:#2aa3ef;color:#fff;border-radius:10px;padding:8px 14px}
+#page h3{font-size:14px;color:#2aa3ef}
+#page label{display:flex;justify-content:space-between;align-items:center}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px}
+#pout{display:block;margin:14px auto;background:#e0474c!important}
+.av.big{width:96px;height:96px;font-size:34px;align-self:center}
+#act{display:none;position:fixed;inset:0;z-index:7;background:#0009;align-items:flex-end;padding:10px}
+#act>div{width:100%;text-align:center;animation:up2 .25s}
+#act button{padding:10px}
+#rav,#rname{cursor:pointer}
+.noanim *,.noanim *::before{animation:none!important;transition:none!important}
+</style>
 </head>
 <body>
 <div id="login"><img src="icon-192.png" alt="Logo TradeFoundry" style="width:96px;align-self:center"><h1>TradeFoundry Message</h1>
 <input id="nama" placeholder="Nama tampilan (isi kalau daftar)"><input id="user" placeholder="Username (huruf, angka, _)" autocapitalize="none" autocomplete="username"><input id="pass" type="password" placeholder="Password (minimal 6 karakter)">
 <button id="masuk">Masuk</button><button id="daftar">Daftar akun baru</button><div id="err"></div></div>
-<aside id="rail"><b>💬</b><button data-soon aria-label="Chat">🗨️</button><button data-soon aria-label="Kontak">👥</button><button data-soon aria-label="Panggilan">📞</button><button data-soon aria-label="Video">📹</button><button data-soon aria-label="Tersimpan">🔖</button><button data-out aria-label="Keluar">⚙️</button></aside>
+<aside id="rail"><b>💬</b><button data-soon aria-label="Chat">🗨️</button><button data-soon aria-label="Kontak">👥</button><button data-soon aria-label="Panggilan">📞</button><button data-soon aria-label="Video">📹</button><button data-soon aria-label="Tersimpan">🔖</button><button data-set aria-label="Keluar">⚙️</button></aside>
 <section id="list">
-  <header class="top"><h1>TradeFoundry</h1><button data-out aria-label="Menu">⋮</button></header>
+  <header class="top"><h1>TradeFoundry</h1><button data-set aria-label="Menu">⋮</button></header>
   <div id="stories"></div>
   <header class="wide"><div class="av" style="background:#4aa8c4">S</div><div class="who"><b id="myname">Saya</b><span>Akun saya</span></div><button data-soon aria-label="Menu">⋮</button></header>
   <input class="search" id="q" placeholder="Cari chat atau username" aria-label="Cari chat atau username" autocapitalize="none">
@@ -201,7 +217,7 @@ body.open #rav{animation:zoom .3s var(--ease)}
   <div class="wide label">Pesan</div>
   <div id="chats"></div>
   <button id="addStory" aria-label="Buat status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-  <nav><button class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H10l-5 4v-4H4z"/></svg>Obrolan</button><button id="kontak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>Kontak</button><button data-out><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M9 12h9"/></svg>Keluar</button></nav>
+  <nav><button class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H10l-5 4v-4H4z"/></svg>Obrolan</button><button id="kontak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>Kontak</button><button data-set><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M9 12h9"/></svg>Pengaturan</button></nav>
 </section>
 <section id="room">
   <header><button id="back" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><div class="who"><b id="rname"></b><span></span></div><button id="vcall" aria-label="Telepon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"/></svg></button><button id="vvideo" aria-label="Video call"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg></button><div class="av" id="rav"></div></header>
@@ -217,16 +233,25 @@ body.open #rav{animation:zoom .3s var(--ease)}
     <button id="bAtt" aria-label="Lampirkan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8 8a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8"/></svg></button>
     <button id="send" aria-label="Kamera atau kirim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   </footer>
-  <input type="file" id="fStory" accept="image/*,video/*">
-  <div id="viewer"><header><b id="vname" style="flex:1"></b><button id="vnext">Lanjut</button><button id="vclose" aria-label="Tutup">✕</button></header><div id="vbody"></div></div>
-  <div id="call"><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><h1 id="cname"></h1><div id="cstat"></div><div class="cbtn"><button id="cjawab">Jawab</button><button id="cend">Akhiri</button></div></div>
-  <div id="toast" role="status">Belum aktif di prototipe</div>
+  
   <input type="file" id="fDoc">
   <input type="file" id="fFile" accept="image/*,video/*" multiple>
   <input type="file" id="fCam" accept="image/*" capture="environment">
   <input type="file" id="fVid" accept="video/*" capture="environment">
 </section>
 <aside id="info"><div class="av" id="iav"></div><b id="iname"></b><h3>Media</h3><div id="media"></div></aside>
+<input type="file" id="fStory" accept="image/*,video/*">
+  <div id="viewer"><header><b id="vname" style="flex:1"></b><button id="vnext">Lanjut</button><button id="vclose" aria-label="Tutup">✕</button></header><div id="vbody"></div></div>
+  <div id="call"><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><h1 id="cname"></h1><div id="cstat"></div><div class="cbtn"><button id="cjawab">Jawab</button><button id="cend">Akhiri</button></div></div>
+  <div id="act"></div>
+<div id="page"><button id="pclose" aria-label="Kembali">← Kembali</button>
+<div class="hero"><div class="av big" id="pav"></div><button id="pcam">📷 Ganti foto</button><small id="puser"></small></div>
+<section><h3>👤 Akun</h3><input id="pname" placeholder="Nama" maxlength="50"><textarea id="pbio" placeholder="Bio" maxlength="140" rows="2"></textarea><button id="psave">Simpan profil</button></section>
+<section><h3>💬 Pengaturan Obrolan</h3><label>Latar chat<select id="pbg"><option value="">Bawaan</option><option value="#000">Hitam</option><option value="#0e2a2a">Hijau tua</option><option value="#1d1b33">Ungu tua</option></select></label><label>Animasi<input type="checkbox" id="panim"></label></section>
+<section><h3>🔔 Notifikasi</h3><label>Suara<input type="checkbox" id="psound"></label><button id="pnotif">Izinkan notifikasi</button></section>
+<section><h3>🔑 Privasi & Keamanan</h3><input id="pnew" type="password" placeholder="Password baru"><button id="ppass">Ganti password</button></section>
+<button id="pout">Keluar akun</button><input type="file" id="fAva" accept="image/*"></div>
+<div id="toast" role="status">Belum aktif di prototipe</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 // ===== GANTI DUA BARIS INI =====
@@ -600,6 +625,129 @@ const release=()=>{if(!drag)return;drag.d.classList.remove('drag');drag.d.style.
 $('msgs').addEventListener('touchend',release);
 $('msgs').addEventListener('touchcancel',release);
 $('backdrop').onclick=()=>sheet(false);
+
+// ===== PROFIL, PENGATURAN, HAPUS PESAN, NOTIFIKASI =====
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+const hidden=new Set(store('tfm-hidden')||[]),pref=store('tfm-pref')||{sound:true,anim:true,bg:''};
+const prof={};
+const pub=p=>db.storage.from('avatars').getPublicUrl(p).data.publicUrl;
+const _avatar=avatar;
+avatar=function(e,c){
+  _avatar(e,c);const p=prof[c.id]?.avatar_path;
+  if(p){e.textContent='';e.style.background=`#222 url("${pub(p)}") center/cover`}
+};
+async function profiles(){
+  const {data}=await db.from('profiles').select('id,name,username,bio,avatar_path');
+  if(!data)return;
+  const old=JSON.stringify(prof);data.forEach(p=>prof[p.id]=p);
+  if(old!==JSON.stringify(prof)){draw();loadStories()}
+}
+const _load=load;
+load=async function(){await _load();await profiles()};
+const gone=m=>Object.assign(m,{type:'text',content:'🚫 Pesan ini dihapus',url:null});
+function beep(){
+  try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.15);o.onended=()=>a.close()}catch(e){}
+}
+function notify(m){
+  const title=nameOf(m.sender),body=preview(m);
+  if(!document.hidden&&cur===m.sender)return;
+  if(pref.sound)beep();navigator.vibrate?.(200);toast(title+': '+body.slice(0,40));
+  if(document.hidden&&window.Notification?.permission==='granted')
+    navigator.serviceWorker?.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',tag:m.sender,renotify:true}));
+}
+const _add=add;
+add=async function(m,live){
+  if(hidden.has(m.id))return;
+  if(m.deleted)gone(m);
+  const known=chats.some(c=>c.m.some(x=>x.id===m.id));
+  await _add(m,live);
+  if(live&&!known&&m.receiver===me.id)notify(m);
+};
+const _update=update;
+update=function(n){
+  _update(n);
+  if(!n.deleted)return;
+  let hit=false;chats.forEach(c=>c.m.forEach(m=>{if(m.id===n.id&&m.content!=='🚫 Pesan ini dihapus'){gone(m);hit=true}}));
+  if(hit)draw();
+};
+function hide(ids){
+  ids.forEach(i=>hidden.add(i));store('tfm-hidden',[...hidden]);
+  chats.forEach(c=>c.m=c.m.filter(m=>!hidden.has(m.id)));draw();
+}
+function menu(items){
+  const a=$('act');a.textContent='';
+  const box=el('div');a.append(box);a.style.display='flex';a.onclick=()=>a.style.display='none';
+  items.forEach(([t,f])=>{const b=el('button','',t);b.onclick=f;box.append(b)});
+}
+const _swipe=swipe;
+swipe=function(d,m){
+  _swipe(d,m);
+  d.oncontextmenu=e=>{
+    e.preventDefault();
+    const items=[['Balas',()=>setReply(m)]];
+    if(m.type==='text')items.push(['Salin teks',()=>navigator.clipboard.writeText(m.content)]);
+    items.push(['Hapus untuk saya',()=>hide([m.id])]);
+    if(m.sender===me.id&&!m.deleted)items.push(['Hapus untuk semua orang',async()=>{
+      const media=['img','vid','file'].includes(m.type)?m.content:null;
+      const {error}=await db.rpc('hapus_pesan',{pid:m.id});
+      if(error)return toast(error.message);
+      if(media)db.storage.from('media').remove([media]);
+      update({...m,deleted:true});
+    }]);
+    menu(items);
+  };
+};
+function openProfile(){
+  const c=chat();if(!c)return;
+  const a=el('div','av big');avatar(a,c);
+  menu([['Hapus chat (untuk saya)',()=>{if(confirm('Hapus semua pesan di chat ini dari HP ini?')){hide(c.m.map(m=>m.id));$('back').click()}}],['Tutup',()=>{}]]);
+  $('act').firstChild.prepend(a,el('b','',c.n),el('small','','@'+c.username),el('p','',prof[c.id]?.bio||'Belum ada bio'));
+}
+$('rav').onclick=openProfile;$('rname').onclick=openProfile;
+function applyPref(){
+  document.body.classList.toggle('noanim',!pref.anim);$('msgs').style.background=pref.bg;
+  store('tfm-pref',pref);
+}
+function openSettings(){
+  const p=prof[me.id]||{};
+  avatar($('pav'),{id:me.id,n:p.name||'S',c:'#4aa8c4'});
+  $('pname').value=p.name||'';$('pbio').value=p.bio||'';$('puser').textContent='@'+(p.username||'');
+  $('psound').checked=pref.sound;$('panim').checked=pref.anim;$('pbg').value=pref.bg;
+  $('page').style.display='block';
+}
+async function saveProfile(fields){
+  const {error}=await db.from('profiles').update(fields).eq('id',me.id);
+  if(error)return toast(error.message);
+  toast('Tersimpan');await profiles();openSettings();
+}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=openSettings);
+$('pclose').onclick=()=>$('page').style.display='none';
+$('pav').onclick=$('pcam').onclick=()=>$('fAva').click();
+$('fAva').onchange=async()=>{
+  const f=$('fAva').files[0];$('fAva').value='';if(!f)return;
+  if(f.size>5*1024*1024)return toast('Maksimal 5 MB');
+  toast('Mengunggah foto…');
+  const path=`${me.id}/${crypto.randomUUID()}`;
+  const {error}=await db.storage.from('avatars').upload(path,f,{contentType:f.type});
+  if(error)return toast(error.message);
+  saveProfile({avatar_path:path});
+};
+$('psave').onclick=()=>saveProfile({name:$('pname').value.trim()||prof[me.id].username,bio:$('pbio').value.trim()});
+$('psound').onchange=()=>{pref.sound=$('psound').checked;applyPref()};
+$('panim').onchange=()=>{pref.anim=$('panim').checked;applyPref()};
+$('pbg').onchange=()=>{pref.bg=$('pbg').value;applyPref()};
+$('pnotif').onclick=async()=>{
+  if(!window.Notification)return toast('HP ini tidak mendukung notifikasi');
+  toast(await Notification.requestPermission()==='granted'?'Notifikasi aktif':'Izin notifikasi ditolak');
+};
+$('ppass').onclick=async()=>{
+  const v=$('pnew').value;if(v.length<6)return toast('Password minimal 6 karakter');
+  const {error}=await db.auth.updateUser({password:v});
+  if(!error)$('pnew').value='';
+  toast(error?error.message:'Password diganti');
+};
+$('pout').onclick=async()=>{if(confirm('Keluar dari akun?')){await db.auth.signOut();location.reload()}};
+applyPref();
 </script>
 </body>
 </html>
